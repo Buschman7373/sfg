@@ -20,11 +20,20 @@ jobs:
           gradle-version: 9.5.1
 
       - name: Build
-        working-directory: clutch-1.21.9-1.21.11
-        run: gradle build --stacktrace
+        run: |
+          echo "Dateien im Repository:"
+          find . -maxdepth 3 -not -path './.git/*' -not -path './.git'
+          SG=$(find . \( -name settings.gradle -o -name settings.gradle.kts \) -not -path './.git/*' | head -n 1)
+          if [ -z "$SG" ]; then
+            echo "FEHLER: Kein Gradle-Projekt (settings.gradle) im Repository gefunden"
+            exit 1
+          fi
+          echo "Baue Projekt in: $(dirname "$SG")"
+          cd "$(dirname "$SG")"
+          gradle build --stacktrace
 
       - name: Upload jar
         uses: actions/upload-artifact@v4
         with:
-          name: clutch-mod
-          path: clutch-1.21.9-1.21.11/build/libs/*.jar
+          name: mod-jar
+          path: "**/build/libs/*.jar"
